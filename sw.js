@@ -1,6 +1,6 @@
 // 全部のファイルを保存して、ネットがなくても開けるようにする。
 // ファイルを足したら FILES に足し、CACHE_NAME の番号を上げる(tests/check-files.test.mjs が漏れを見つける)
-const CACHE_NAME = 'hakoniwa-v8';
+const CACHE_NAME = 'hakoniwa-v9';
 const FILES = [
   "./",
   "./assets/bld_0.png",
@@ -8,6 +8,18 @@ const FILES = [
   "./assets/bld_2.png",
   "./assets/bld_3.png",
   "./assets/button.png",
+  "./assets/tag.png",
+  "./assets/yard.png",
+  "./assets/bent_panel.png",
+  "./assets/hole.png",
+  "./assets/ground.png",
+  "./assets/cheer_0.png",
+  "./assets/cheer_1.png",
+  "./assets/cheer_2.png",
+  "./assets/icon_safety.png",
+  "./assets/icon_quality.png",
+  "./assets/icon_schedule.png",
+  "./assets/icon_cost.png",
   "./assets/car.png",
   "./assets/clutter.png",
   "./assets/cone.png",

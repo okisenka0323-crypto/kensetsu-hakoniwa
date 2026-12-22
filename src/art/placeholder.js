@@ -10,7 +10,7 @@ const C = {
 // 人・乗り物・小物・景色は、画面に出す大きさで保存してある(拡大しない)
 export const REAL_ART = ['bld_0', 'bld_1', 'bld_2', 'bld_3', 'road_0', 'road_1', 'road_2', 'road_3',
   'worker', 'inspector', 'guide', 'truck', 'excavator', 'roller', 'car', 'rail', 'cone', 'clutter', 'materials',
-  'tree', 'house_bg', 'title_bg', 'button'];
+  'tree', 'house_bg', 'title_bg', 'button', 'tag', 'yard', 'bent_panel', 'hole', 'icon_safety', 'icon_quality', 'icon_schedule', 'icon_cost', 'ground', 'cheer_0', 'cheer_1', 'cheer_2'];
 
 function bake(scene, key, w, h, draw) {
   if (scene.textures.exists(key)) return;

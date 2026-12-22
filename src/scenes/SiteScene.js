@@ -3,10 +3,13 @@ import { SITES, BUTTONS, METER_LABELS } from '../data/sites.js';
 import { moveAlong, place } from './actors.js';
 import { makePlaceholderTextures } from '../art/placeholder.js';
 import { SPEED } from '../config.js';
-import { makeButton, DONE_TINT } from './ui.js';
+import { makeButton, makePanel, makeTag, DONE_TINT } from './ui.js';
 
 export const FONT = '"Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif';
-const INK = '#f3efe6';
+const INK = '#f3efe6';   // 紺のボタン・説明の帯の上の文字
+const DARK = '#1b2740';  // 明るい背景の上の文字
+const PANEL_STRAIGHT = -13; // bent_panel をまっすぐに起こす角度
+export const DAY_SKY = '#a9c4dc'; // 現場の画面の背景(冬の昼の空)
 
 export class SiteScene extends Phaser.Scene {
   constructor() { super('SiteScene'); }
@@ -24,6 +27,7 @@ export class SiteScene extends Phaser.Scene {
 
   create() {
     if (!this.textures.exists('ground')) makePlaceholderTextures(this);
+    this.cameras.main.setBackgroundColor(DAY_SKY);
     this.tweens.timeScale = 1;
     this.drawGround();
     const m = this.site.main;
@@ -35,7 +39,7 @@ export class SiteScene extends Phaser.Scene {
     this.makeMeters();
     this.makeProgress();
     this.makeButtons();
-    this.lineBox = this.add.rectangle(640, 112, 960, 56, 0x0e1626, 0.85).setDepth(5000).setVisible(false);
+    this.lineBox = makePanel(this, 640, 112, 980, 68).setDepth(5000).setVisible(false);
     this.lineText = this.add.text(640, 112, '', { fontFamily: FONT, fontSize: '20px', color: INK, wordWrap: { width: 920, useAdvancedWrap: true }, align: 'center' })
       .setOrigin(0.5).setDepth(5001);
   }
@@ -51,8 +55,7 @@ export class SiteScene extends Phaser.Scene {
   }
 
   label(z, text) {
-    return this.add.text(z.x, z.y - 64, text, { fontFamily: FONT, fontSize: '16px', color: INK, backgroundColor: '#5a3b30', padding: { x: 6, y: 3 } })
-      .setOrigin(0.5).setDepth(4000);
+    return makeTag(this, z.x, z.y - 64, text, FONT).setDepth(4000);
   }
 
   // 4つの困りごと。管理ごとに場所を分ける(設計のまとめ 6-2)
@@ -68,17 +71,17 @@ export class SiteScene extends Phaser.Scene {
       if (road) o.car = place(this, z.x - 170, z.y - 50, 'car');
     } else if (k === 'quality') {
       if (road) {
-        o.bumps = [0, 1, 2].map(i => this.add.ellipse(z.x - 30 + i * 30, z.y - 6 + i * 4, 22, 9, 0x24262b).setDepth(z.y - 300).setAlpha(0));
+        o.bumps = [0, 1, 2].map(i => this.add.image(z.x - 30 + i * 30, z.y - 6 + i * 4, 'hole').setDepth(z.y - 300).setAlpha(0));
       } else {
-        o.panel = this.add.rectangle(z.x, z.y - 30, 36, 56, 0x9b8f80).setStrokeStyle(2, 0x6b6259).setAngle(10).setDepth(this.site.main.y + 1).setAlpha(0); // 壁の手前に出す
+        o.panel = this.add.image(z.x, z.y - 30, 'bent_panel').setDepth(this.site.main.y + 1).setAlpha(0); // 壁の手前に出す。絵がもともと傾いている
       }
     } else if (k === 'schedule') {
       o.machine = place(this, z.x, z.y, road ? 'roller' : 'excavator');
       if (road) o.machine.setTexture('excavator');
       o.workers = [place(this, z.x + 50, z.y + 6, 'worker'), place(this, z.x + 74, z.y - 6, 'worker')];
-      o.wait = this.add.text(z.x + 62, z.y - 40, '…', { fontFamily: FONT, fontSize: '22px', color: INK }).setOrigin(0.5).setDepth(4000);
+      o.wait = this.add.text(z.x + 62, z.y - 40, '…', { fontFamily: FONT, fontSize: '22px', color: DARK }).setOrigin(0.5).setDepth(4000);
     } else if (k === 'cost') {
-      o.sign = this.add.rectangle(z.x, z.y - 10, 60, 30, 0x2a3550, 0.6).setStrokeStyle(2, 0x8a95a8).setDepth(z.y - 50);
+      o.sign = this.add.image(z.x - 10, z.y + 4, 'yard').setDepth(z.y - 50);
     }
     return o;
   }
@@ -130,7 +133,6 @@ export class SiteScene extends Phaser.Scene {
       this.scheduleReady = true;
       this.time.delayedCall(1500, () => this.startWork());
     } else if (k === 'cost') {
-      this.tweens.add({ targets: o.sign, alpha: 0, duration: 400 });
       const truck = place(this, 1340, z.y + 70, 'truck');
       const deliver = () => moveAlong(this, truck, [{ x: z.x + 50, y: z.y + 20 }], 120, { onDone: () => {
         if (!o.stock) {
@@ -171,7 +173,7 @@ export class SiteScene extends Phaser.Scene {
       if (o.label.active) o.label.setText(this.site.bad.quality);
       this.tweens.add({ targets: o.panel ?? o.bumps, alpha: 1, duration: 600 });
     } else {
-      o.panel?.setAngle(0);
+      o.panel?.setAngle(PANEL_STRAIGHT);
       this.finishQuality();
     }
   }
@@ -182,7 +184,7 @@ export class SiteScene extends Phaser.Scene {
     o.finished = true;
     if (o.panel) {
       // まっすぐに直したら、壁になじむよう消す(本物の絵の壁に板が残らないように)
-      this.tweens.add({ targets: o.panel, angle: 0, duration: 700, ease: 'Back.easeOut',
+      this.tweens.add({ targets: o.panel, angle: PANEL_STRAIGHT, duration: 700, ease: 'Back.easeOut',
         onComplete: () => this.tweens.add({ targets: o.panel, alpha: 0, delay: 600, duration: 800 }) });
     }
     if (o.bumps) {
@@ -196,8 +198,9 @@ export class SiteScene extends Phaser.Scene {
     this.meters = {};
     MANAGEMENTS.forEach((k, i) => {
       const x = 120 + i * 290;
-      this.add.text(x, 40, METER_LABELS[k], { fontFamily: FONT, fontSize: '22px', color: INK }).setOrigin(0, 0.5).setDepth(5000);
-      const cells = [0, 1, 2, 3, 4].map(c => this.add.rectangle(x + 64 + c * 34, 40, 28, 18, c === 0 ? 0xd9a441 : 0x2a3550).setStrokeStyle(1, 0x8a95a8).setDepth(5000));
+      this.add.image(x - 22, 40, 'icon_' + k).setDepth(5000);
+      this.add.text(x, 40, METER_LABELS[k], { fontFamily: FONT, fontSize: '22px', fontStyle: 'bold', color: DARK }).setOrigin(0, 0.5).setDepth(5000);
+      const cells = [0, 1, 2, 3, 4].map(c => this.add.rectangle(x + 64 + c * 34, 40, 28, 18, c === 0 ? 0xd9a441 : 0x2a3550).setStrokeStyle(2, 0x16203a).setDepth(5000));
       this.meters[k] = cells;
     });
   }
@@ -207,10 +210,11 @@ export class SiteScene extends Phaser.Scene {
   }
 
   makeProgress() {
-    this.add.rectangle(640, 596, 640, 14, 0x2a3550).setStrokeStyle(1, 0x8a95a8).setDepth(5000);
+    makePanel(this, 640, 596, 676, 34).setDepth(4999); // 棒のまわりの枠
+    this.add.rectangle(640, 596, 640, 14, 0x16203a).setDepth(5000);
     this.bar = this.add.rectangle(320, 596, 0, 12, 0xd9a441).setOrigin(0, 0.5).setDepth(5001);
-    this.stageText = this.add.text(320, 572, '', { fontFamily: FONT, fontSize: '18px', color: INK }).setOrigin(0, 0.5).setDepth(5000);
-    this.holdText = this.add.text(960, 572, '', { fontFamily: FONT, fontSize: '18px', color: '#ffd27a' }).setOrigin(1, 0.5).setDepth(5000);
+    this.stageText = this.add.text(320, 562, '', { fontFamily: FONT, fontSize: '18px', fontStyle: 'bold', color: DARK }).setOrigin(0, 0.5).setDepth(5000);
+    this.holdText = this.add.text(960, 562, '', { fontFamily: FONT, fontSize: '18px', fontStyle: 'bold', color: '#a3470f' }).setOrigin(1, 0.5).setDepth(5000);
     // 作業の速さ。4つの管理がそろってから出す(×1 → ×2 → … → ×5 → ×1)
     this.speedBtn = makeButton(this, 1110, 590, 112, 34).setDepth(5000).setVisible(false).disableInteractive();
     this.speedText = this.add.text(1110, 590, '', { fontFamily: FONT, fontSize: '16px', color: INK }).setOrigin(0.5).setDepth(5001).setVisible(false);

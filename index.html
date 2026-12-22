@@ -25,7 +25,12 @@
 <script src="vendor/phaser.min.js"></script>
 <script type="module" src="src/main.js"></script>
 <script>
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  if ('serviceWorker' in navigator) {
+    // 新しい版が届いたら1回だけ開き直す(古い版のまま遊ばないように)。初めて開いたときは開き直さない
+    const hadOld = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadOld) location.reload(); });
+    navigator.serviceWorker.register('sw.js');
+  }
 </script>
 </body>
 </html>

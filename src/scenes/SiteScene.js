@@ -216,7 +216,7 @@ export class SiteScene extends Phaser.Scene {
   setSpeed(n) {
     this.speed = n;
     this.tweens.timeScale = n; // 人や車の動きも同じ速さに
-    this.speedText.setText(`速さ ×${n}`);
+    this.speedText.setText(`早送り ×${n}`);
   }
 
   makeButtons() {

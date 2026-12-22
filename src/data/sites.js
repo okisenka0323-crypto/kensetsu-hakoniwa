@@ -15,7 +15,7 @@ export const SITES = {
     main: { x: 640, y: 470 },
     zones: {
       safety: { x: 500, y: 430 },
-      quality: { x: 790, y: 420 },
+      quality: { x: 700, y: 400 },
       schedule: { x: 430, y: 545 },
       cost: { x: 880, y: 545 },
     },

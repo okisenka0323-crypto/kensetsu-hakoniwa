@@ -6,7 +6,11 @@ const C = {
   skin: 0xe8c3a0, blue: 0x2f5fa0, orange: 0xe07b2e, green: 0x3e7a4f, red: 0xc94a3a, white: 0xf3efe6,
 };
 
+// 本物の絵(assets/ に置いた PNG)。ここにあるキーは仮の絵を作らない
+export const REAL_ART = ['bld_0', 'bld_1', 'bld_2', 'bld_3', 'road_0', 'road_1', 'road_2', 'road_3'];
+
 function bake(scene, key, w, h, draw) {
+  if (scene.textures.exists(key)) return;
   const g = scene.make.graphics({ add: false });
   draw(g);
   g.generateTexture(key, w, h);

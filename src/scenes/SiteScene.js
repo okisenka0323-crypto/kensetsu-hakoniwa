@@ -69,7 +69,7 @@ export class SiteScene extends Phaser.Scene {
       if (road) {
         o.bumps = [0, 1, 2].map(i => this.add.ellipse(z.x - 30 + i * 30, z.y - 6 + i * 4, 22, 9, 0x24262b).setDepth(z.y - 300).setAlpha(0));
       } else {
-        o.panel = this.add.rectangle(z.x, z.y - 30, 36, 56, 0x9b8f80).setStrokeStyle(2, 0x6b6259).setAngle(10).setDepth(z.y).setAlpha(0);
+        o.panel = this.add.rectangle(z.x, z.y - 30, 36, 56, 0x9b8f80).setStrokeStyle(2, 0x6b6259).setAngle(10).setDepth(this.site.main.y + 1).setAlpha(0); // 壁の手前に出す
       }
     } else if (k === 'schedule') {
       o.machine = place(this, z.x, z.y, road ? 'roller' : 'excavator');
@@ -178,8 +178,9 @@ export class SiteScene extends Phaser.Scene {
     if (!o.shown || o.finished) return;
     o.finished = true;
     if (o.panel) {
-      o.panel.setAlpha(1);
-      this.tweens.add({ targets: o.panel, angle: 0, duration: 700, ease: 'Back.easeOut' });
+      // まっすぐに直したら、壁になじむよう消す(本物の絵の壁に板が残らないように)
+      this.tweens.add({ targets: o.panel, angle: 0, duration: 700, ease: 'Back.easeOut',
+        onComplete: () => this.tweens.add({ targets: o.panel, alpha: 0, delay: 600, duration: 800 }) });
     }
     if (o.bumps) {
       const r = place(this, z.x - 70, z.y + 4, 'roller');

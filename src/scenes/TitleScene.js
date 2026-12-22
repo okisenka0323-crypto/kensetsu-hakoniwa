@@ -1,9 +1,12 @@
-import { makePlaceholderTextures } from '../art/placeholder.js';
+import { makePlaceholderTextures, REAL_ART } from '../art/placeholder.js';
 import { FONT } from './SiteScene.js';
 import { SITES } from '../data/sites.js';
 
 export class TitleScene extends Phaser.Scene {
   constructor() { super('TitleScene'); }
+  preload() {
+    for (const k of REAL_ART) if (!this.textures.exists(k)) this.load.image(k, `assets/${k}.png`);
+  }
   create() {
     if (!this.textures.exists('ground')) makePlaceholderTextures(this);
     this.starting = false;

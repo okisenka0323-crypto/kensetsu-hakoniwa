@@ -1,12 +1,13 @@
 // 全部のファイルを保存して、ネットがなくても開けるようにする。
 // ファイルを足したら FILES に足し、CACHE_NAME の番号を上げる(tests/check-files.test.mjs が漏れを見つける)
-const CACHE_NAME = 'hakoniwa-v7';
+const CACHE_NAME = 'hakoniwa-v8';
 const FILES = [
   "./",
   "./assets/bld_0.png",
   "./assets/bld_1.png",
   "./assets/bld_2.png",
   "./assets/bld_3.png",
+  "./assets/button.png",
   "./assets/car.png",
   "./assets/clutter.png",
   "./assets/cone.png",
@@ -21,6 +22,7 @@ const FILES = [
   "./assets/road_2.png",
   "./assets/road_3.png",
   "./assets/roller.png",
+  "./assets/title_bg.png",
   "./assets/tree.png",
   "./assets/truck.png",
   "./assets/worker.png",
@@ -38,7 +40,8 @@ const FILES = [
   "./src/scenes/CompleteScene.js",
   "./src/scenes/SiteScene.js",
   "./src/scenes/TitleScene.js",
-  "./vendor/phaser.min.js"
+  "./vendor/phaser.min.js",
+  "./src/scenes/ui.js"
 ];
 
 self.addEventListener('install', e => {

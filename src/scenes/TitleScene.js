@@ -1,6 +1,7 @@
 import { makePlaceholderTextures, REAL_ART } from '../art/placeholder.js';
 import { FONT } from './SiteScene.js';
 import { SITES } from '../data/sites.js';
+import { makeButton } from './ui.js';
 
 export class TitleScene extends Phaser.Scene {
   constructor() { super('TitleScene'); }
@@ -10,19 +11,20 @@ export class TitleScene extends Phaser.Scene {
   create() {
     if (!this.textures.exists('ground')) makePlaceholderTextures(this);
     this.starting = false;
-    this.add.image(640, 400, 'bld_3').setScale(1.2).setAlpha(0.35);
-    this.add.text(640, 170, '建設の箱庭', { fontFamily: FONT, fontSize: '64px', color: '#f3efe6' }).setOrigin(0.5);
-    this.add.text(640, 245, '4つの管理で、困っている現場を良くしよう', { fontFamily: FONT, fontSize: '24px', color: '#d9c9a3' }).setOrigin(0.5);
+    this.add.image(640, 360, 'title_bg');
+    // 文字は夕焼けの空に重ねる。どの色の上でも読めるよう紺のふちを付ける
+    this.add.text(640, 105, '建設の箱庭', { fontFamily: FONT, fontSize: '72px', fontStyle: 'bold', color: '#fff6e0', stroke: '#16203a', strokeThickness: 10 }).setOrigin(0.5);
+    this.add.text(640, 178, '4つの管理で、困っている現場を良くしよう', { fontFamily: FONT, fontSize: '26px', color: '#fff6e0', stroke: '#16203a', strokeThickness: 6 }).setOrigin(0.5);
     [['building', 440], ['road', 840]].forEach(([key, x]) => {
-      const r = this.add.rectangle(x, 470, 300, 110, 0x22304a).setStrokeStyle(3, 0xd9c9a3).setInteractive({ useHandCursor: true });
-      this.add.text(x, 470, SITES[key]?.name ?? '道路', { fontFamily: FONT, fontSize: '40px', color: '#f3efe6' }).setOrigin(0.5);
+      const r = makeButton(this, x, 580, 300, 100);
+      this.add.text(x, 580, SITES[key]?.name ?? '道路', { fontFamily: FONT, fontSize: '40px', color: '#f3efe6' }).setOrigin(0.5);
       r.on('pointerdown', () => {
         if (this.starting || !SITES[key]) return;
         this.starting = true;
         this.scene.start('SiteScene', { siteKey: key });
       });
     });
-    this.offline = this.add.text(640, 660, '', { fontFamily: FONT, fontSize: '18px', color: '#9fc3a0' }).setOrigin(0.5);
+    this.offline = this.add.text(640, 690, '', { fontFamily: FONT, fontSize: '18px', color: '#fff6e0', stroke: '#16203a', strokeThickness: 5 }).setOrigin(0.5);
     this.checkOffline();
   }
 

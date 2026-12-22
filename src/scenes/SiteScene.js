@@ -3,6 +3,7 @@ import { SITES, BUTTONS, METER_LABELS } from '../data/sites.js';
 import { moveAlong, place } from './actors.js';
 import { makePlaceholderTextures } from '../art/placeholder.js';
 import { SPEED } from '../config.js';
+import { makeButton, DONE_TINT } from './ui.js';
 
 export const FONT = '"Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif';
 const INK = '#f3efe6';
@@ -211,7 +212,7 @@ export class SiteScene extends Phaser.Scene {
     this.stageText = this.add.text(320, 572, '', { fontFamily: FONT, fontSize: '18px', color: INK }).setOrigin(0, 0.5).setDepth(5000);
     this.holdText = this.add.text(960, 572, '', { fontFamily: FONT, fontSize: '18px', color: '#ffd27a' }).setOrigin(1, 0.5).setDepth(5000);
     // 作業の速さ。4つの管理がそろってから出す(×1 → ×2 → … → ×5 → ×1)
-    this.speedBtn = this.add.rectangle(1110, 590, 112, 34, 0x22304a).setStrokeStyle(2, 0xd9c9a3).setDepth(5000).setVisible(false);
+    this.speedBtn = makeButton(this, 1110, 590, 112, 34).setDepth(5000).setVisible(false).disableInteractive();
     this.speedText = this.add.text(1110, 590, '', { fontFamily: FONT, fontSize: '16px', color: INK }).setOrigin(0.5).setDepth(5001).setVisible(false);
     this.speedBtn.on('pointerdown', () => this.setSpeed(this.speed % 5 + 1));
   }
@@ -225,8 +226,8 @@ export class SiteScene extends Phaser.Scene {
   makeButtons() {
     this.buttons = {};
     const mk = (x, w, text, onPress) => {
-      const r = this.add.rectangle(x + w / 2, 672, w, 76, 0x22304a).setStrokeStyle(2, 0xd9c9a3).setDepth(5000).setInteractive({ useHandCursor: true });
-      const t = this.add.text(x + w / 2, 672, text, { fontFamily: FONT, fontSize: '20px', color: INK, align: 'center', wordWrap: { width: w - 24, useAdvancedWrap: true } }).setOrigin(0.5).setDepth(5001);
+      const r = makeButton(this, x + w / 2, 672, w, 76).setDepth(5000);
+      const t = this.add.text(x + w / 2, 672, text, { fontFamily: FONT, fontSize: '20px', color: INK, align: 'center', wordWrap: { width: w - 40, useAdvancedWrap: true } }).setOrigin(0.5).setDepth(5001);
       r.on('pointerdown', onPress);
       return { r, t };
     };
@@ -243,8 +244,8 @@ export class SiteScene extends Phaser.Scene {
       this.setSpeed(1);
     }
     const b = this.buttons[k];
-    b.r.setFillStyle(0x34503d).disableInteractive();
-    b.t.setText('済み\n' + BUTTONS[k]).setColor('#cfe3c4');
+    b.r.setTint(DONE_TINT).disableInteractive();
+    b.t.setText('✓' + BUTTONS[k]).setFontSize(18).setColor('#e6f5dc'); // 印が1行目に収まる大きさ
     this.fillMeter(k);
     this.showLine(this.site.lines[k]);
     this.playGood(k);

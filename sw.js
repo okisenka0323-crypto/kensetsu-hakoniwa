@@ -1,8 +1,29 @@
 // 全部のファイルを保存して、ネットがなくても開けるようにする。
 // ファイルを足したら FILES に足し、CACHE_NAME の番号を上げる(tests/check-files.test.mjs が漏れを見つける)
-const CACHE_NAME = 'hakoniwa-v5';
+const CACHE_NAME = 'hakoniwa-v6';
 const FILES = [
   "./",
+  "./assets/bld_0.png",
+  "./assets/bld_1.png",
+  "./assets/bld_2.png",
+  "./assets/bld_3.png",
+  "./assets/car.png",
+  "./assets/clutter.png",
+  "./assets/cone.png",
+  "./assets/excavator.png",
+  "./assets/guide.png",
+  "./assets/house_bg.png",
+  "./assets/inspector.png",
+  "./assets/materials.png",
+  "./assets/rail.png",
+  "./assets/road_0.png",
+  "./assets/road_1.png",
+  "./assets/road_2.png",
+  "./assets/road_3.png",
+  "./assets/roller.png",
+  "./assets/tree.png",
+  "./assets/truck.png",
+  "./assets/worker.png",
   "./icons/apple-touch-icon.png",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
@@ -17,15 +38,7 @@ const FILES = [
   "./src/scenes/CompleteScene.js",
   "./src/scenes/SiteScene.js",
   "./src/scenes/TitleScene.js",
-  "./vendor/phaser.min.js",
-  "./assets/bld_0.png",
-  "./assets/bld_1.png",
-  "./assets/bld_2.png",
-  "./assets/bld_3.png",
-  "./assets/road_0.png",
-  "./assets/road_1.png",
-  "./assets/road_2.png",
-  "./assets/road_3.png"
+  "./vendor/phaser.min.js"
 ];
 
 self.addEventListener('install', e => {

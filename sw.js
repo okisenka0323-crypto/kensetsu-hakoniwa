@@ -1,6 +1,6 @@
 // 全部のファイルを保存して、ネットがなくても開けるようにする。
 // ファイルを足したら FILES に足し、CACHE_NAME の番号を上げる(tests/check-files.test.mjs が漏れを見つける)
-const CACHE_NAME = 'hakoniwa-v2';
+const CACHE_NAME = 'hakoniwa-v3';
 const FILES = [
   "./",
   "./icons/apple-touch-icon.png",

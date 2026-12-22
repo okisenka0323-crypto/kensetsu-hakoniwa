@@ -18,10 +18,12 @@ export class SiteScene extends Phaser.Scene {
     this.leaving = false;
     this.safetyReady = this.scheduleReady = this.working = false;
     this.waitSafety = null;
+    this.speed = 1;
   }
 
   create() {
     if (!this.textures.exists('ground')) makePlaceholderTextures(this);
+    this.tweens.timeScale = 1;
     this.drawGround();
     const m = this.site.main;
     this.main = this.site.flat
@@ -205,6 +207,16 @@ export class SiteScene extends Phaser.Scene {
     this.bar = this.add.rectangle(320, 596, 0, 12, 0xd9a441).setOrigin(0, 0.5).setDepth(5001);
     this.stageText = this.add.text(320, 572, '', { fontFamily: FONT, fontSize: '18px', color: INK }).setOrigin(0, 0.5).setDepth(5000);
     this.holdText = this.add.text(960, 572, '', { fontFamily: FONT, fontSize: '18px', color: '#ffd27a' }).setOrigin(1, 0.5).setDepth(5000);
+    // 作業の速さ。4つの管理がそろってから出す(×1 → ×2 → … → ×5 → ×1)
+    this.speedBtn = this.add.rectangle(1110, 590, 112, 34, 0x22304a).setStrokeStyle(2, 0xd9c9a3).setDepth(5000).setVisible(false);
+    this.speedText = this.add.text(1110, 590, '', { fontFamily: FONT, fontSize: '16px', color: INK }).setOrigin(0.5).setDepth(5001).setVisible(false);
+    this.speedBtn.on('pointerdown', () => this.setSpeed(this.speed % 5 + 1));
+  }
+
+  setSpeed(n) {
+    this.speed = n;
+    this.tweens.timeScale = n; // 人や車の動きも同じ速さに
+    this.speedText.setText(`速さ ×${n}`);
   }
 
   makeButtons() {
@@ -222,6 +234,11 @@ export class SiteScene extends Phaser.Scene {
   press(k) {
     if (this.state.fixed[k] || this.leaving) return; // 一度良くした管理は戻らない・押し直しても変わらない
     this.state = fix(this.state, k);
+    if (fixedCount(this.state) === 4) {
+      this.speedBtn.setVisible(true).setInteractive({ useHandCursor: true });
+      this.speedText.setVisible(true);
+      this.setSpeed(1);
+    }
     const b = this.buttons[k];
     b.r.setFillStyle(0x34503d).disableInteractive();
     b.t.setText('済み\n' + BUTTONS[k]).setColor('#cfe3c4');
@@ -240,7 +257,7 @@ export class SiteScene extends Phaser.Scene {
   update(_, delta) {
     if (this.leaving) return;
     // iPad で一時停止や回転から戻った直後に、一気に進まないよう1コマの時間に上限
-    this.state = step(this.state, (Math.min(delta, 100) / 1000) * SPEED);
+    this.state = step(this.state, (Math.min(delta, 100) / 1000) * SPEED * this.speed);
     const s = stageIndex(this.state.progress);
     // 最後の段階の絵は完成したときだけ。止まっている間は1つ前の絵のまま
     const look = s === 3 && !this.state.completed ? 2 : s;

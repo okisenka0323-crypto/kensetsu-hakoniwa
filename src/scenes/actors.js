@@ -13,7 +13,27 @@ export function moveAlong(scene, sprite, points, speedPxPerSec, { loop = false, 
       onUpdate: () => sprite.setDepth(sprite.y),
     };
   });
-  return scene.tweens.chain({ targets: sprite, tweens, loop: loop ? -1 : 0, onComplete: onDone });
+  if (WALKERS.has(sprite.texture.key)) startWalk(scene, sprite);
+  return scene.tweens.chain({ targets: sprite, tweens, loop: loop ? -1 : 0, onComplete: () => { stopWalk(sprite); onDone?.(); } });
+}
+
+// 人は、動いている間だけ体を左右にゆらし、少し弾ませて歩いて見せる(歩く絵の枚数がないため)
+const WALKERS = new Set(['worker', 'inspector', 'guide']);
+
+function startWalk(scene, sprite) {
+  stopWalk(sprite);
+  const h = sprite.height;
+  sprite.walk = [
+    scene.tweens.add({ targets: sprite, angle: { from: -5, to: 5 }, duration: 180, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }),
+    scene.tweens.add({ targets: sprite, displayOriginY: { from: h, to: h + 3 }, duration: 90, yoyo: true, repeat: -1, ease: 'Sine.easeOut' }),
+  ];
+}
+
+function stopWalk(sprite) {
+  if (!sprite.walk) return;
+  sprite.walk.forEach(t => t.remove());
+  sprite.walk = null;
+  if (sprite.active) sprite.setAngle(0).setOrigin(0.5, 1);
 }
 
 // iPad で見やすいよう、仮の絵を整数倍で大きくする(ドット絵がにじまない)

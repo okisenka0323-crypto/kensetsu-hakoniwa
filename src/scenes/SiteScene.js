@@ -101,7 +101,9 @@ export class SiteScene extends Phaser.Scene {
           // 車は道路の外側の車線を、コーンの外を通る
           if (o.car) moveAlong(this, o.car, [{ x: 560, y: 120 }, { x: 820, y: 250 }, { x: 560, y: 120 }, { x: 300, y: 250 }], 70, { loop: true });
         } else {
-          const rail = place(this, z.x, z.y - 36, 'rail').setAlpha(0);
+          // 手すりは基礎の左手前のふちに沿って立てる(ビルの足元の位置から決める)
+          const m = this.site.main;
+          const rail = place(this, m.x - 43, m.y + 14, 'rail').setAlpha(0);
           this.tweens.add({ targets: rail, alpha: 1, duration: 500 });
         }
         o.workers.forEach((w, i) => moveAlong(this, w, [{ x: z.x - 40 + i * 70, y: z.y - 6 }, { x: z.x + 20 + i * 40, y: z.y + 20 }], 40, { loop: true }));
